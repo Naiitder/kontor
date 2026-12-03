@@ -1,0 +1,12 @@
+# Java / Maven
+target/
+# IDEs
+.idea/
+*.iml
+.vscode/
+# Node (para el futuro frontend)
+node_modules/
+dist/
+# Sistema y secretos
+.DS_Store
+.env
