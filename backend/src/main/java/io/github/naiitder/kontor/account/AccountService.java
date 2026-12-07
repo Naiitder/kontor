@@ -39,8 +39,8 @@ public class AccountService {
 
     @Transactional
     public JournalEntry deposit(UUID accountId, long amountMinor){
-        Account customer = getCustomerAccount(accountId);
-        Account cash = getCashAccount();
+        Account customer = getCustomerAccountForUpdate(accountId);
+        Account cash = getCashAccountForUpdate();
 
         JournalEntry entry = JournalEntry.post(JournalEntryType.DEPOSIT, "Cash deposit",
                 List.of(debit(cash, amountMinor), credit(customer, amountMinor)));
@@ -50,8 +50,8 @@ public class AccountService {
 
     @Transactional
     public JournalEntry withdraw(UUID accountId, long amountMinor){
-        Account customer = getCustomerAccount(accountId);
-        Account cash = getCashAccount();
+        Account customer = getCustomerAccountForUpdate(accountId);
+        Account cash = getCashAccountForUpdate();
 
         JournalEntry entry = JournalEntry.post(JournalEntryType.WITHDRAWAL, "Cash withdrawal",
                 List.of(debit(customer, amountMinor), credit(cash, amountMinor)));
@@ -60,16 +60,17 @@ public class AccountService {
     }
 
 
-    private Account getCustomerAccount(UUID accountId){
-        Account account = getAccount(accountId);
+    private Account getCustomerAccountForUpdate(UUID accountId){
+        Account account = accountRepository.findByIdForUpdate(accountId)
+                .orElseThrow(() -> new AccountNotFoundException(accountId));
         if(account.getType() != AccountType.CUSTOMER){
             throw new AccountNotFoundException(accountId);
         }
         return account;
     }
 
-    private Account getCashAccount(){
-        return accountRepository.findById(InternalAccounts.CASH_CHF)
+    private Account getCashAccountForUpdate(){
+        return accountRepository.findByIdForUpdate(InternalAccounts.CASH_CHF)
                 .orElseThrow(() -> new IllegalStateException("Cash Account missing: check migration V2"));
     }
 }
