@@ -15,16 +15,19 @@ public class AccountService {
 
     private final AccountRepository accountRepository;
     private final JournalEntryRepository journalEntryRepository;
+    private final SwissIbanGenerator ibanGenerator;
 
     public AccountService(AccountRepository accountRepository,
-                          JournalEntryRepository journalEntryRepository){
+                          JournalEntryRepository journalEntryRepository,
+                          SwissIbanGenerator ibanGenerator){
         this.accountRepository = accountRepository;
         this.journalEntryRepository = journalEntryRepository;
+        this.ibanGenerator = ibanGenerator;
     }
 
     @Transactional
     public Account openCustomerAccount(String name, String currency){
-        Account account = Account.openCustomerAccount(null, name, currency);
+        Account account = Account.openCustomerAccount(ibanGenerator.generate(), name, currency);
         return accountRepository.save(account);
     }
 
