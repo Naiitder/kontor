@@ -40,7 +40,7 @@ public class AccountController {
         return JournalEntryResponse.from(accountService.deposit(accountId, request.amountMinor()));
     }
 
-    @PostMapping("{accountId}/withdrawals")
+    @PostMapping("/{accountId}/withdrawals")
     @ResponseStatus(HttpStatus.CREATED)
     public JournalEntryResponse withdraw(@PathVariable UUID accountId,
                                          @Valid @RequestBody AmountRequest request){

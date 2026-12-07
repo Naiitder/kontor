@@ -24,8 +24,8 @@ public class SwissIbanGenerator {
         if(iban == null || !iban.matches("CH\\d{7}[0-9A-Z]{12}")){
             return false;
         }
-        String rearrenged = iban.substring(4) + iban.substring(0, 4);
-        return mod97(rearrenged) == 1;
+        String rearranged = iban.substring(4) + iban.substring(0, 4);
+        return mod97(rearranged) == 1;
     }
 
     private static int   mod97(String value){

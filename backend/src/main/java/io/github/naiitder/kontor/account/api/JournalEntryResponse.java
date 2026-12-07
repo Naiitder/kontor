@@ -1,7 +1,6 @@
 package io.github.naiitder.kontor.account.api;
 
 import io.github.naiitder.kontor.ledger.JournalEntry;
-import io.github.naiitder.kontor.ledger.JournalEntryRepository;
 import io.github.naiitder.kontor.ledger.Posting;
 
 import java.time.Instant;
