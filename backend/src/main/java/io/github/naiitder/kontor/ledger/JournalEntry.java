@@ -2,6 +2,7 @@ package io.github.naiitder.kontor.ledger;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
+import org.springframework.data.domain.Persistable;
 
 import java.time.Instant;
 import java.util.*;
@@ -9,7 +10,7 @@ import java.util.*;
 @Entity
 @Immutable
 @Table(name = "journal_entries")
-public class JournalEntry {
+public class JournalEntry implements Persistable<UUID> {
 
     @Id
     private UUID id;
@@ -25,6 +26,9 @@ public class JournalEntry {
 
     @OneToMany(mappedBy = "journalEntry", cascade = CascadeType.PERSIST)
     private List<Posting> postings = new ArrayList<>();
+
+    @Transient
+    private boolean isNew = true;
 
     protected JournalEntry(){
 
@@ -79,10 +83,22 @@ public class JournalEntry {
         }
     }
 
+    @Override
+    public boolean isNew(){
+        return isNew;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markNotNew(){
+        this.isNew = false;
+    }
+
     public List<Posting> getPostings(){
         return Collections.unmodifiableList(postings);
     }
 
+    @Override
     public UUID getId() {
         return id;
     }

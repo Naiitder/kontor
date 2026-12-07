@@ -3,13 +3,14 @@ package io.github.naiitder.kontor.ledger;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.springframework.data.domain.Persistable;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Table(name = "accounts")
-public class Account {
+public class Account implements Persistable<UUID> {
 
     @Id
     private UUID id;
@@ -43,6 +44,9 @@ public class Account {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    @Transient
+    private boolean isNew = true;
 
     protected Account(){
 
@@ -84,6 +88,18 @@ public class Account {
         this.updatedAt = Instant.now();
     }
 
+    @Override
+    public boolean isNew(){
+        return isNew;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markNotNew(){
+        this.isNew = false;
+    }
+
+    @Override
     public UUID getId() {
         return id;
     }
