@@ -4,6 +4,8 @@ package io.github.naiitder.kontor.account.api;
 import io.github.naiitder.kontor.account.AccountService;
 import io.github.naiitder.kontor.account.AccountStatement;
 import io.github.naiitder.kontor.ledger.Account;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -16,6 +18,7 @@ import java.net.URI;
 import java.time.Instant;
 import java.util.UUID;
 
+@Tag(name = "Accounts", description = "Customer accounts, cash deposits/withdrawals and statements")
 @RestController
 @RequestMapping("/api/v1/accounts")
 public class AccountController {
@@ -26,6 +29,7 @@ public class AccountController {
         this.accountService = accountService;
     }
 
+    @Operation(summary = "Open a customer account")
     @PostMapping
     public ResponseEntity<AccountResponse> openAccount(@Valid @RequestBody OpenAccountRequest request){
         Account account = accountService.openCustomerAccount(request.name(), request.currency());
@@ -33,11 +37,13 @@ public class AccountController {
         return ResponseEntity.created(location).body(AccountResponse.from(account));
     }
 
+    @Operation(summary = "Get a customer account")
     @GetMapping("/{accountId}")
     public AccountResponse getAccount(@PathVariable UUID accountId){
         return AccountResponse.from(accountService.getAccount(accountId));
     }
 
+    @Operation(summary = "Deposit cash")
     @PostMapping("/{accountId}/deposits")
     @ResponseStatus(HttpStatus.CREATED)
     public JournalEntryResponse deposit (@PathVariable UUID accountId,
@@ -45,6 +51,7 @@ public class AccountController {
         return JournalEntryResponse.from(accountService.deposit(accountId, request.amountMinor()));
     }
 
+    @Operation(summary = "Withdraw cash")
     @PostMapping("/{accountId}/withdrawals")
     @ResponseStatus(HttpStatus.CREATED)
     public JournalEntryResponse withdraw(@PathVariable UUID accountId,
@@ -52,6 +59,7 @@ public class AccountController {
         return JournalEntryResponse.from(accountService.withdraw(accountId, request.amountMinor()));
     }
 
+    @Operation(summary = "Get the account statement")
     @GetMapping("/{accountId}/statement")
     public StatementResponse getStatement(
             @PathVariable UUID accountId,

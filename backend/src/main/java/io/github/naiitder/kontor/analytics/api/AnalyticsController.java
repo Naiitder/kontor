@@ -5,6 +5,8 @@ import io.github.naiitder.kontor.analytics.AnalyticsService;
 import io.github.naiitder.kontor.analytics.Granularity;
 import io.github.naiitder.kontor.analytics.TopAccount;
 import io.github.naiitder.kontor.analytics.VolumePoint;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +18,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
+@Tag(name = "Analytics", description = "Bank-wide metrics and ledger integrity checks")
 @RestController
 @RequestMapping("/api/v1/analytics")
 public class AnalyticsController {
@@ -28,11 +31,13 @@ public class AnalyticsController {
         this.analyticsService = analyticsService;
     }
 
+    @Operation(summary = "Overview KPIs and ledger health")
     @GetMapping("/overview")
     public OverviewResponse overview(){
         return OverviewResponse.from(analyticsService.overview());
     }
 
+    @Operation(summary = "Operation volume over time")
     @GetMapping("/volume")
     public List<VolumePoint> volume(
             @RequestParam(defaultValue = "DAY")Granularity granularity,
@@ -44,6 +49,7 @@ public class AnalyticsController {
         return analyticsService.volume(granularity,effectiveFrom,effectiveTo);
     }
 
+    @Operation(summary = "Accounts with the highest volume")
     @GetMapping("/top-accounts")
     public List<TopAccount> topAccounts(
             @RequestParam(required = false) Instant from,
