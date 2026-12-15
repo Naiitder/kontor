@@ -1,0 +1,57 @@
+package io.github.naiitder.kontor.analytics.api;
+
+
+import io.github.naiitder.kontor.analytics.AnalyticsService;
+import io.github.naiitder.kontor.analytics.Granularity;
+import io.github.naiitder.kontor.analytics.TopAccount;
+import io.github.naiitder.kontor.analytics.VolumePoint;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/analytics")
+public class AnalyticsController {
+
+    private static final Duration DEFAULT_PERIOD = Duration.ofDays(30);
+
+    private final AnalyticsService analyticsService;
+
+    public AnalyticsController(AnalyticsService analyticsService){
+        this.analyticsService = analyticsService;
+    }
+
+    @GetMapping("/overview")
+    public OverviewResponse overview(){
+        return OverviewResponse.from(analyticsService.overview());
+    }
+
+    @GetMapping("/volume")
+    public List<VolumePoint> volume(
+            @RequestParam(defaultValue = "DAY")Granularity granularity,
+            @RequestParam(required = false)Instant from,
+            @RequestParam(required = false)Instant to
+            ){
+        Instant effectiveTo = (to != null) ? to : Instant.now();
+        Instant effectiveFrom = (from != null) ? from : effectiveTo.minus(DEFAULT_PERIOD);
+        return analyticsService.volume(granularity,effectiveFrom,effectiveTo);
+    }
+
+    @GetMapping("/top-accounts")
+    public List<TopAccount> topAccounts(
+            @RequestParam(required = false) Instant from,
+            @RequestParam(required = false) Instant to,
+            @RequestParam(defaultValue = "5") @Min(1) @Max(50) int limit
+    ){
+        Instant effectiveTo = (to != null) ? to : Instant.now();
+        Instant effectiveFrom = (from != null) ? from : effectiveTo.minus(DEFAULT_PERIOD);
+        return analyticsService.topAccounts(effectiveFrom,effectiveTo,limit);
+    }
+}
