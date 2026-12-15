@@ -1,9 +1,13 @@
 package io.github.naiitder.kontor.account;
 
 import io.github.naiitder.kontor.ledger.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,13 +20,31 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final JournalEntryRepository journalEntryRepository;
     private final SwissIbanGenerator ibanGenerator;
+    private final PostingRepository postingRepository;
+    private static final Duration DEFAULT_STATEMENT_PERIOD = Duration.ofDays(30);
 
     public AccountService(AccountRepository accountRepository,
                           JournalEntryRepository journalEntryRepository,
-                          SwissIbanGenerator ibanGenerator){
+                          SwissIbanGenerator ibanGenerator,
+                          PostingRepository postingRepository){
         this.accountRepository = accountRepository;
         this.journalEntryRepository = journalEntryRepository;
         this.ibanGenerator = ibanGenerator;
+        this.postingRepository = postingRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public AccountStatement getStatement(UUID accountId, Instant from, Instant to, Pageable pageable){
+        Account account = getAccount(accountId);
+
+        Instant effectiveTo = (to != null) ? to : Instant.now();
+        Instant effectiveFrom = (from != null) ? from : effectiveTo.minus(DEFAULT_STATEMENT_PERIOD);
+        if (effectiveFrom.isAfter(effectiveTo)){
+            throw new InvalidDateRangeException(effectiveFrom,effectiveTo);
+        }
+
+        Page<StatementLine> lines = postingRepository.findStatementLines(accountId, effectiveFrom, effectiveTo, pageable);
+        return new AccountStatement(account, effectiveFrom, effectiveTo, lines);
     }
 
     @Transactional
@@ -33,8 +55,12 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public Account getAccount(UUID accountId){
-        return accountRepository.findById(accountId)
+        Account account = accountRepository.findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
+        if (account.getType() != AccountType.CUSTOMER) {
+            throw new AccountNotFoundException(accountId);
+        }
+        return account;
     }
 
     @Transactional
