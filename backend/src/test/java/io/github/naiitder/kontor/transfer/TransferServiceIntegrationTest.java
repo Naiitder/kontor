@@ -1,12 +1,12 @@
 package io.github.naiitder.kontor.transfer;
 
+import io.github.naiitder.kontor.IntegrationTest;
 import io.github.naiitder.kontor.account.AccountService;
 import io.github.naiitder.kontor.ledger.Account;
 import io.github.naiitder.kontor.ledger.InsufficientFundsException;
 import io.github.naiitder.kontor.ledger.InvalidJournalEntryException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
@@ -14,7 +14,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest
+@IntegrationTest
 @Transactional
 public class TransferServiceIntegrationTest {
 

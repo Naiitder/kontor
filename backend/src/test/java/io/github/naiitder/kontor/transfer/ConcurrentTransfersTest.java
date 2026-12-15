@@ -1,10 +1,10 @@
 package io.github.naiitder.kontor.transfer;
 
+import io.github.naiitder.kontor.IntegrationTest;
 import io.github.naiitder.kontor.account.AccountService;
 import io.github.naiitder.kontor.ledger.Account;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +13,7 @@ import java.util.concurrent.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@IntegrationTest
 class ConcurrentTransfersTest {
     private static final int TRANSFERS_PER_DIRECTION = 20;
     private static final long INITIAL_BALANCE = 1000_00;
