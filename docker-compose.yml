@@ -16,5 +16,20 @@ services:
       timeout: 5s
       retries: 5
 
+  backend:
+    build: ./backend
+    container_name: kontor-backend
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/kontor
+      SPRING_DATASOURCE_USERNAME: kontor
+      SPRING_DATASOURCE_PASSWORD: kontor
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    ports:
+      - "8080:8080"
+
 volumes:
   kontor-pgdata:

@@ -4,6 +4,7 @@ package io.github.naiitder.kontor.transfer.api;
 import io.github.naiitder.kontor.transfer.TransferResult;
 import io.github.naiitder.kontor.transfer.TransferService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -40,6 +41,8 @@ public class TransferController {
     content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping
     public ResponseEntity<TransferResponse> createTransfer(
+            @Parameter(description = "Unique key per transfer intent. Reuse it only to retry the same request.",
+            example = "3f6c2c1e-8a3b-4c7e-9f1a-2b5d6e7f8a9b")
             @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 100) String idempotencyKey,
             @Valid @RequestBody TransferRequest request){
         TransferResult result = transferService.transfer(idempotencyKey,
