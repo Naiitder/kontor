@@ -1,10 +1,7 @@
 package io.github.naiitder.kontor.analytics.api;
 
 
-import io.github.naiitder.kontor.analytics.AnalyticsService;
-import io.github.naiitder.kontor.analytics.Granularity;
-import io.github.naiitder.kontor.analytics.TopAccount;
-import io.github.naiitder.kontor.analytics.VolumePoint;
+import io.github.naiitder.kontor.analytics.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
@@ -59,5 +56,11 @@ public class AnalyticsController {
         Instant effectiveTo = (to != null) ? to : Instant.now();
         Instant effectiveFrom = (from != null) ? from : effectiveTo.minus(DEFAULT_PERIOD);
         return analyticsService.topAccounts(effectiveFrom,effectiveTo,limit);
+    }
+
+    @Operation(summary = "Accounts whose cached balance differs from the ledger")
+    @GetMapping("/out-of-sync")
+    public List<OutOfSyncAccount> outOfSyncAccounts(){
+        return analyticsService.outOfSyncAccounts();
     }
 }

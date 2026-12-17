@@ -4,12 +4,19 @@ package io.github.naiitder.kontor.account.api;
 import io.github.naiitder.kontor.account.AccountService;
 import io.github.naiitder.kontor.account.AccountStatement;
 import io.github.naiitder.kontor.ledger.Account;
+import io.github.naiitder.kontor.ledger.AccountStatus;
+import io.github.naiitder.kontor.web.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -72,5 +79,22 @@ public class AccountController {
                 accountId,from,to, PageRequest.of(page,size)
         );
         return StatementResponse.from(statement);
+    }
+
+    @Operation(summary = "Search customer accounts")
+    @GetMapping
+    public PageResponse<AccountResponse> searchAccounts(
+            @RequestParam(required = false) @Size(max = 100) String search,
+            @RequestParam(required = false)AccountStatus status,
+            @RequestParam(required = false) @Pattern(regexp = "[A-Z]{3}") String currency,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size
+            ){
+        Pageable pageable = PageRequest.of(page,size,
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id")));
+        Page<AccountResponse> result = accountService
+                .searchAccounts(search, status, currency, pageable)
+                .map(AccountResponse::from);
+        return PageResponse.from(result);
     }
 }

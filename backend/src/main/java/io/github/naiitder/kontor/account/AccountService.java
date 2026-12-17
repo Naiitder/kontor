@@ -3,6 +3,7 @@ package io.github.naiitder.kontor.account;
 import io.github.naiitder.kontor.ledger.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,6 +84,21 @@ public class AccountService {
                 List.of(debit(customer, amountMinor), credit(cash, amountMinor)));
 
         return journalEntryRepository.save(entry);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Account> searchAccounts(String text, AccountStatus status, String currency, Pageable pageable){
+        Specification<Account> spec = AccountSpecifications.isCustomer();
+        if(text != null && !text.isBlank()){
+            spec = spec.and(AccountSpecifications.matchesText(text));
+        }
+        if(status != null){
+            spec = spec.and(AccountSpecifications.hasStatus(status));
+        }
+        if(currency != null){
+            spec = spec.and(AccountSpecifications.hasCurrency(currency));
+        }
+        return accountRepository.findAll(spec, pageable);
     }
 
 

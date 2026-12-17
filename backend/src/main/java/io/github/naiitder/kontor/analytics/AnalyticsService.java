@@ -37,15 +37,8 @@ public class AnalyticsService {
                         AS total_debits_minor,
                     (SELECT COALESCE(SUM(amount_minor), 0) FROM postings WHERE direction = 'CREDIT')
                         AS total_credits_minor,
-                    (SELECT COUNT(*) FROM (
-                        SELECT a.id
-                        FROM accounts a
-                        LEFT JOIN postings p ON p.account_id = a.id
-                        GROUP BY a.id, a.balance_minor
-                        HAVING a.balance_minor <> COALESCE(SUM(
-                            CASE WHEN p.direction = a.normal_balance
-                                 THEN p.amount_minor ELSE -p.amount_minor END), 0)
-                    ) out_of_sync)
+                    (SELECT COUNT(*) FROM account_reconciliation
+                        WHERE cached_balance_minor <> ledger_balance_minor)
                         AS accounts_out_of_sync
                 """)
                 .param("cashId", InternalAccounts.CASH_CHF)
@@ -105,6 +98,27 @@ public class AnalyticsService {
                         rs.getLong("movements"),
                         rs.getLong("volume_minor")))
                 .list();
+    }
+
+    public List<OutOfSyncAccount> outOfSyncAccounts(){
+        return jdbcClient.sql("""
+                SELECT account_id, name, type, iban, currency,
+                       cached_balance_minor, ledger_balance_minor,
+                       cached_balance_minor - ledger_balance_minor AS difference_minor
+                FROM account_reconciliation
+                WHERE cached_balance_minor <> ledger_balance_minor
+                ORDER BY ABS(cached_balance_minor - ledger_balance_minor) DESC, name
+                """)
+                .query((rs, rowNum) -> new OutOfSyncAccount(
+                        rs.getObject("account_id", UUID.class),
+                        rs.getString("name"),
+                        rs.getString("type"),
+                        rs.getString("iban"),
+                        rs.getString("currency"),
+                        rs.getLong("cached_balance_minor"),
+                        rs.getLong("ledger_balance_minor"),
+                        rs.getLong("difference_minor")
+                )).list();
     }
 
     private static OffsetDateTime utc(Instant instant){

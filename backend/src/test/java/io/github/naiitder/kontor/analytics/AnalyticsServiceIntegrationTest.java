@@ -8,6 +8,7 @@ import io.github.naiitder.kontor.transfer.TransferService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -29,6 +30,8 @@ class AnalyticsServiceIntegrationTest {
     TransferService transferService;
     @Autowired
     EntityManager entityManager;
+    @Autowired
+    JdbcClient jdbcClient;
 
     @Test
     void overviewReflectsNewMoneyAndStaysBalanced(){
@@ -79,6 +82,26 @@ class AnalyticsServiceIntegrationTest {
                 Instant.now().minus(1, ChronoUnit.MINUTES),Instant.now().plus(1, ChronoUnit.MINUTES), 1);
         assertThat(top).hasSize(1);
         assertThat(top.getFirst().accountId()).isEqualTo(whale.getId());
+    }
+
+    @Test
+    void reportsAccountWhoseCachedBalanceDrifted() {
+        Account ana = accountService.openCustomerAccount("Ana", "CHF");
+        accountService.deposit(ana.getId(), 100_00);
+        flush();
+
+        jdbcClient.sql("UPDATE accounts SET balance_minor = balance_minor + 1 WHERE id = :id")
+                .param("id", ana.getId())
+                .update();
+
+        assertThat(analyticsService.outOfSyncAccounts())
+                .filteredOn(account -> account.accountId().equals(ana.getId()))
+                .singleElement()
+                .satisfies(account -> {
+                    assertThat(account.cachedBalanceMinor()).isEqualTo(100_01);
+                    assertThat(account.ledgerBalanceMinor()).isEqualTo(100_00);
+                    assertThat(account.differenceMinor()).isEqualTo(1);
+                });
     }
 
 
