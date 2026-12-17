@@ -2,6 +2,7 @@ package io.github.naiitder.kontor.web;
 
 import io.github.naiitder.kontor.account.AccountNotFoundException;
 import io.github.naiitder.kontor.account.InvalidDateRangeException;
+import io.github.naiitder.kontor.journal.JournalEntryNotFoundException;
 import io.github.naiitder.kontor.ledger.InsufficientFundsException;
 import io.github.naiitder.kontor.ledger.InvalidJournalEntryException;
 import io.github.naiitder.kontor.transfer.IdempotencyKeyConflictException;
@@ -30,7 +31,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     // 404
 
-    @ExceptionHandler({AccountNotFoundException.class, TransferNotFoundException.class})
+    @ExceptionHandler({AccountNotFoundException.class, TransferNotFoundException.class,
+    JournalEntryNotFoundException.class})
     ProblemDetail handleNotFound(RuntimeException ex){
         return problem(HttpStatus.NOT_FOUND, "not-found", "Resource not found", ex.getMessage());
     }
